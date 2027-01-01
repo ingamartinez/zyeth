@@ -89,6 +89,12 @@ jobs:
           cp -r backend/drizzle /tmp/backend-payload/drizzle
           cp -r backend/src /tmp/backend-payload/src
           cp backend/package.json /tmp/backend-payload/package.json
+          # Production node_modules resolved from the repo lockfile: the host has no
+          # lockfile (the remote bun install resolved newer, incompatible transitive
+          # versions than the bundle CI built: @astrojs/node 11.2.3 without
+          # server-destroy, cookie without `parse`). Ship the exact locked tree instead.
+          npm prune --omit=dev --ignore-scripts
+          cp -r node_modules /tmp/backend-payload/node_modules
 
       - name: Configure SSH
         run: |
@@ -124,8 +130,6 @@ jobs:
           # the zyeth user doesn't have on this Bun-only host. argon2 (the
           # primary hash algorithm) needs no install script and still works;
           # bcrypt is only a lazy fallback. See backend/deploy/README.md.
-          sudo -u zyeth bash -c 'cd "${BACKEND_PATH}" && /opt/bun/bin/bun install --production --ignore-scripts'
-
           sudo -u zyeth bash -c 'cd "${BACKEND_PATH}" && set -a && . /etc/zyeth-backend/${BACKEND_ENV}.env && set +a && /opt/bun/bin/bun src/db/migrate.ts'
 
           sudo systemctl restart "zyeth-backend@${BACKEND_ENV}.service"
