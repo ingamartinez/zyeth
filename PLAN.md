@@ -257,8 +257,8 @@ marcada como "ejemplo". La clienta revisa y ajusta a medida que desarrollamos. N
 - Conventional commits. Sin atribución AI en los commits.
 
 ### Hosting & deploy — infra REAL (descubierta del droplet)
-- **Droplet DigitalOcean**: `147.182.138.79` (NYC3, Ubuntu 24.04). Compartido con otros proyectos
-  (`findash`, `photoshowcase`). Acceso SSH: `ssh -i ~/.ssh/findash_do root@147.182.138.79`.
+- **Contabo Cloud VPS 6**: `contabo-prod` (`37.60.250.60`, EU, Ubuntu 26.04). Compartido con otros proyectos
+  (`findash`, `photoshowcase`, `kaneo`, `gallery`, `angiosur`). Acceso SSH: `ssh contabo-prod` (root, llave `~/.ssh/contabo_ed25519`).
 - **Reverse proxy: Caddy 2.11** (NO nginx). Config en `/etc/caddy/Caddyfile` (bloque por sitio).
 - **Patrón del server**: un dir `/srv/<proyecto>` + un **usuario por proyecto**; el usuario `deploy`
   (uid 1001) es el target de CD. Cada sitio = un bloque Caddy con su **origin cert de Cloudflare**
@@ -270,9 +270,9 @@ marcada como "ejemplo". La clienta revisa y ajusta a medida que desarrollamos. N
 - **Dos entornos** (ramas → dirs que Caddy sirve):
   - `staging.zyeth.work` ← rama `staging` → `/srv/zyeth/staging/current`
   - `zyeth.work` (prod, apex; `www.zyeth.work` redirige al apex) ← rama `main` → `/srv/zyeth/prod/current`
-- **Pipeline**: GitHub Actions → `npm run build` (SSG) → `rsync dist/` al droplet (usuario `deploy`,
+- **Pipeline**: GitHub Actions → `npm run build` (SSG) → `rsync dist/` al servidor (`contabo-prod`, usuario `deploy`,
   secrets `DEPLOY_SSH_KEY/HOST/USER`). Push a `staging` → staging; push a `main` → prod.
-- **Cloudflare** (zona `zyeth.work`): A records `@`, `www`, `staging` → `147.182.138.79`, proxied,
+- **Cloudflare** (zona `zyeth.work`): A records `@`, `www`, `staging` → `37.60.250.60`, proxied,
   Full (strict). **Origin cert que incluya `zyeth.work` + `*.zyeth.work`** (el wildcard NO cubre el
   apex, hay que listar ambos).
 - **Forms**: sitio estático. Form de clientes → Calendly (sin backend). Form de talento → destino
